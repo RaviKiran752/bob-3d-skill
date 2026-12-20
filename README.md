@@ -10,6 +10,11 @@ a safe Python wrapper, verified pitfalls, and render settings measured on a CPU-
 
 ## Install
 You need Bob (`bob version` works) and Python 3.9+. ffmpeg is optional (to encode animations).
+From GitHub (works now):
+```sh
+npx skills add RaviKiran752/bob-3d-skill
+```
+From npm (once published):
 ```sh
 npx @ravikiran752/bob-3d-skill install        # -> ~/.claude/skills/bob-3d
 npx @ravikiran752/bob-3d-skill install --project   # -> ./.claude/skills/bob-3d
