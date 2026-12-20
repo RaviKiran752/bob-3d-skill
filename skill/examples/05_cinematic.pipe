@@ -1,0 +1,41 @@
+# Experiment 5: cinematic animated scene - kinetic gimbal sculpture, orbiting + dollying camera.
+# The script is re-run per frame with t (s), frame, frames, fps. 4 s loop at 24 fps = 96 frames.
+# Rings/beads/orb are whole-turn functions of u = frame/frames, so the object motion loops;
+# the eased camera move is a one-shot (does not loop).
+smooth(30)
+render(frames=96, fps=24)
+
+_u = frame / frames
+_tau = 2 * pi * _u
+
+# --- central orb: pulses once per loop
+_pulse = 0.5 + 0.5 * sin(_tau * 2)
+orb = sphere(0.42 + 0.03 * _pulse, segs=64, rings=32, at=(0, 0, 1.6)) | mat(color=(1, 0.5, 0.2), emissive=(1.0, 0.45, 0.15), emission=lerp(5, 11, _pulse))
+
+# --- three gimbal rings turning about different axes (whole turns per loop => seamless)
+r1 = torus(0.95, 0.035, segs=96, rings=12, at=(0, 0, 1.6)) | rot(360 * _u, 0, 0, origin=(0, 0, 1.6)) | mat("gold", roughness=0.12)
+r2 = torus(1.2, 0.035, segs=96, rings=12, at=(0, 0, 1.6), rot=(90, 0, 0)) | rot(0, 360 * _u, 0, origin=(0, 0, 1.6)) | mat("chrome", roughness=0.05)
+r3 = torus(1.45, 0.035, segs=96, rings=12, at=(0, 0, 1.6), rot=(0, 90, 0)) | rot(0, 0, -720 * _u, origin=(0, 0, 1.6)) | mat("copper", roughness=0.1)
+
+# --- satellites on the outer ring: 6 beads orbit
+beads = [sphere(0.075, segs=24, rings=12, at=(1.45 * cos(_tau * 2 + k * pi / 3), 0, 1.6 + 1.45 * sin(_tau * 2 + k * pi / 3)) ) for k in range(6)] | rot(0, 0, -720 * _u, origin=(0, 0, 1.6)) | mat(color=(0.3, 0.8, 1.0), emissive=(0.3, 0.8, 1.0), emission=4)
+
+# --- plinth + mirror-ish floor with a ring of pillars
+floor = cyl(10, 0.06, segs=96, z0=-0.06) | mat("concrete", color=(0.05, 0.055, 0.07), roughness=0.08)
+plinth = cyl(0.55, 0.22, segs=64, z0=0) | bevel(top_rim, 0.03, segs=3) | mat("dark_steel", color=(0.08, 0.08, 0.1), roughness=0.25)
+stem = cyl(0.07, 0.95, segs=32, z0=0.2) | mat("chrome")
+pillars = [box(0.4, 0.4, 3.4 + 0.5 * sin(k * 1.7), at=(8 * cos(k * pi / 6), 8 * sin(k * pi / 6), 0), z0=0) for k in range(12)] | mat("concrete", color=(0.12, 0.13, 0.16), roughness=0.6)
+pillar_glow = [box(0.04, 0.42, 2.6, at=(8 * cos(k * pi / 6), 8 * sin(k * pi / 6), 1.4), rot=(0, 0, degrees(k * pi / 6))) for k in range(12)] | mat(color=(0, 0, 0), emissive=(0.2, 0.6, 1.0), emission=3)
+
+# --- atmosphere + lighting: low fog, a cold rim key, the orb is the warm key
+world(color=(0.01, 0.012, 0.02), fog=0.015, fog_color=(0.05, 0.07, 0.12), fog_height=2.5)
+ground(color=(0.02, 0.02, 0.03), roughness=0.1)
+light("point", at=(0, 0, 1.6), power=60, color=(1.0, 0.55, 0.25))
+light("spot", at=(-6, -4, 7), look=(0, 0, 1.4), power=450, angle=28, color=(0.55, 0.75, 1.0))
+
+# --- camera: eased 150-degree arc, dolly 9 -> 5.2 m, crane up, slight fov squeeze
+_e = ease(_u)
+_a = radians(lerp(-110, 40, _e))
+_d = lerp(6.6, 4.2, _e)
+camera((_d * cos(_a), _d * sin(_a), lerp(1.2, 3.2, _e)), (0, 0, lerp(1.3, 1.7, _e)), fov=lerp(42, 34, _e), aperture=0.0)
+render(size=(640, 360), spp=24, bounces=5, tonemap="agx", bloom=0.4, lens=0.25)

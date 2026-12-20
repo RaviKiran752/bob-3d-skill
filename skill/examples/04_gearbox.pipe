@@ -1,0 +1,65 @@
+# Experiment 4: procedural mechanical assembly - a two-stage spur gearbox on a base plate.
+# Parametric: change _z1/_z2/_m and the centre distance, plates, bores and bolts follow.
+# Units: metres (module 2 mm). Gear axis along Y. Verified rule: centre distance = m*(z1+z2)/2,
+# second gear turned 180/z2 degrees when z2 is even.
+smooth(30)
+
+_m = 0.002
+_z1 = 18
+_z2 = 30
+_z3 = 12
+_zc = 0.055                                   # ABSOLUTE height of every shaft/gear axis (base top is z=0.010)
+_cd12 = _m * (_z1 + _z2) / 2                  # centre distance stage 1
+_cd23 = _m * (_z2 + _z3) / 2                  # stage 2
+_x1 = -_cd12 / 2 - 0.004
+_x2 = _x1 + _cd12
+_x3 = _x2 + _cd23
+_gh = 0.010                                   # gear face width
+_yp = 0.017                                   # plate half spacing
+
+
+# gears: g1 drives g2; g3 is fixed on shaft 2 (other y) and drives g4. gear() is CENTRED on z=0 (verified by bbox),
+# so after rot(90,0,0) it is centred on y=0; move() then places it between the plates (inner faces at y=+-0.017).
+g1 = gear(_z1, module=_m, h=_gh, bore=0.0042) | rot(90, 0, 0) | move(_x1, -0.0085, _zc) | mat("steel", roughness=0.3)
+g2 = gear(_z2, module=_m, h=_gh, bore=0.0042) | rot(0, 0, 180 / _z2) | rot(90, 0, 0) | move(_x2, -0.0085, _zc) | mat("brass", roughness=0.3)
+g3 = gear(_z3, module=_m, h=_gh, bore=0.0042) | rot(90, 0, 0) | move(_x2, 0.0085, _zc) | mat("copper", roughness=0.3)
+g4 = gear(30, module=_m, h=_gh, bore=0.0042) | rot(0, 0, 180 / 30) | rot(90, 0, 0) | move(_x2 + _m * (_z3 + 30) / 2, 0.0085, _zc) | mat("aluminum", roughness=0.35)
+
+_x4 = _x2 + _m * (_z3 + 30) / 2
+# base plate with a bolt pattern
+_bp = [(sx * 0.075, sy * 0.032) for sx in (-1, 1) for sy in (-1, 1)]
+base = box(0.20, 0.08, 0.010, z0=0) | bevel(vertical, 0.008, segs=6) | cut(cyl(0.0042, 0.03, segs=24, z0=-0.01), at=[(x, y, 0) for (x, y) in _bp]) | mat("dark_steel", color=(0.18, 0.19, 0.22), roughness=0.5)
+
+# two upright plates (front/back) with bearing bores
+_bores = [(_x1, _zc), (_x2, _zc), (_x4, _zc)]
+def plate(y) = box(0.17, 0.006, 0.095, at=((_x1 + _x4) / 2, y, 0), z0=0.010) | bevel(vertical, 0.004, segs=3) | cut(cyl(0.0062, 0.02, axis="y", segs=32), at=[(x, y, z) for (x, z) in _bores]) | mat("aluminum", roughness=0.4)
+# front plate: same, plus round windows (cut after the bores) so the gear train is visible
+_yf = -_yp - 0.003
+plate_f = plate(_yf)
+  | cut(cyl(0.022, 0.02, axis="y", segs=48, at=(_x1, _yf, _zc)))
+  | cut(cyl(0.034, 0.02, axis="y", segs=64, at=(_x2, _yf, _zc)))
+  | cut(cyl(0.034, 0.02, axis="y", segs=64, at=(_x4, _yf, _zc)))
+plate_b = plate(_yp + 0.003)
+
+# shafts (along y) and bearings
+_shafts = [cyl(0.004, 0.056, axis="y", segs=32, at=(x, 0, z)) for (x, z) in _bores]
+shafts = _shafts | mat("chrome")
+_bear = [pipe(0.0062, 0.0042, 0.006, segs=32, at=(x, yy, z), rot=(90, 0, 0)) for (x, z) in _bores for yy in (_yp + 0.003,)]
+bearings = _bear | mat("steel", roughness=0.25)
+# plate standoffs
+standoffs = [cyl(0.0035, 2 * _yp, axis="y", segs=24, at=(x, 0, z)) for x in (_x1 - 0.035, _x4 + 0.035) for z in (0.022,)] | mat("steel")
+
+# bolts: hex head on top of the base, thread through it
+def bolt(x, y) = polygon(6, 0.0065, 0.0045, at=(x, y, 0), z0=0.0100) | add(thread(0.0032, 0.0040, 0.0008, 12) | rot(180, 0, 0) | move(x, y, 0.0105)) | mat("steel")
+bolts = [bolt(x, y) for (x, y) in _bp]
+# output pulley on shaft 3
+pulley = cyl(0.014, 0.008, axis="y", segs=48, at=(_x4, -_yp - 0.011, _zc)) | cut(cyl(0.004, 0.02, axis="y", segs=24, at=(_x4, -_yp - 0.011, _zc))) | mat("gold", roughness=0.25)
+
+# ---- render setup: studio
+ground(color=(0.06, 0.065, 0.075), roughness=0.3)
+world(color=(0.03, 0.035, 0.04))
+light("area", at=(-0.25, -0.35, 0.35), look=(0.0, 0, 0.05), size=0.3, power=3.5, color=(1.0, 0.97, 0.92))
+light("area", at=(0.3, -0.2, 0.15), look=(0.0, 0, 0.05), size=0.25, power=1.2, color=(0.8, 0.9, 1.0))
+light("area", at=(0.1, 0.35, 0.25), look=(0.0, 0, 0.05), size=0.2, power=1.5)
+camera((0.22, -0.30, 0.20), (0.01, 0.0, 0.04), fov=32)
+render(size=(1100, 800), spp=64, bounces=6, ground=true, exposure=-0.3)

@@ -1,0 +1,40 @@
+# Experiment 2: futuristic low-poly city at dusk. All geometry is procedural (rand(i, seed=)).
+# A 9x9 block grid, tiers + antenna spires on tall towers, glowing neon rooftop rings, elevated roads.
+smooth(0)                                   # flat shading = low-poly look
+
+_N = 9
+_pitch = 26
+_cells = [(i, j) for i in range(_N) for j in range(_N) if not (i == 4 and j == 4)]
+def _ctr(i) = (i - (_N - 1) / 2) * _pitch
+def _h(i, j) = 14 + 120 * rand(i * 31 + j, seed=3) ** 2.2 * (1.6 - 0.12 * (abs(i - 4) + abs(j - 4)))
+def _w(i, j) = 11 + 6 * rand(i * 17 + j * 5, seed=9)
+
+# main towers: windows shader lights each window at random
+towers = [box(_w(i, j), _w(i, j), _h(i, j), at=(_ctr(i), _ctr(j), _h(i, j) / 2)) for (i, j) in _cells] | mat("windows", lit=0.55)
+
+# setback tiers on the taller ones (a second, narrower box)
+tall = [(i, j) for (i, j) in _cells if _h(i, j) > 60]
+tiers = [box(_w(i, j) * 0.62, _w(i, j) * 0.62, 22, at=(_ctr(i), _ctr(j), _h(i, j) + 11)) for (i, j) in tall] | mat("windows", lit=0.7, color=(0.08, 0.1, 0.14))
+spires = [cyl(0.5, 26, segs=6, at=(_ctr(i), _ctr(j), 0), z0=_h(i, j) + 22) for (i, j) in tall] | mat("steel")
+beacons = [sphere(1.1, segs=8, rings=4, at=(_ctr(i), _ctr(j), _h(i, j) + 49)) for (i, j) in tall] | mat(color=(1, 0.1, 0.2), emissive=(1, 0.1, 0.2), emission=12)
+
+# neon roof rings on every 3rd mid-height tower
+_ring = [(i, j) for (i, j) in _cells if _h(i, j) > 30 and _h(i, j) <= 60]
+rings = [torus(_w(i, j) * 0.62, 0.35, segs=24, rings=6, at=(_ctr(i), _ctr(j), _h(i, j) + 1.2)) for (i, j) in _ring] | mat(color=(0.1, 0.9, 1.0), emissive=(0.1, 0.9, 1.0), emission=9)
+
+# central landmark: tapered tower with a glowing core
+landmark = cone(11, 4, 170, at=(0, 0, 0), z0=0, segs=8) | mat("windows", lit=0.8, color=(0.05, 0.08, 0.12))
+core = cyl(1.6, 176, segs=8, at=(0, 0, 0), z0=0) | mat(color=(0.2, 0.7, 1.0), emissive=(0.2, 0.7, 1.0), emission=6)
+
+# streets and elevated expressway
+ground(color=(0.012, 0.014, 0.02), roughness=0.35)
+roads = [box(_N * _pitch + 40, 6, 0.3, at=(0, _ctr(j) + _pitch / 2, 0.15)) for j in range(_N - 1)] + [box(6, _N * _pitch + 40, 0.3, at=(_ctr(i) + _pitch / 2, 0, 0.15)) for i in range(_N - 1)] | mat(color=(0.06, 0.06, 0.07), roughness=0.4)
+deck = box(_N * _pitch + 60, 7, 1.0, at=(0, -_pitch * 4.5 - 14, 14)) | mat("concrete")
+pillars = [box(2.5, 2.5, 14, at=(x, -_pitch * 4.5 - 14, 7)) for x in range(-110, 111, 20)] | mat("concrete")
+cars = [box(2.2, 1.0, 0.7, at=(-100 + 14 * k + 2 * rand(k, seed=5), -_pitch * 4.5 - 14 + (2.2 if k % 2 else -2.2), 14.9)) for k in range(14)] | mat(color=(1.0, 0.8, 0.4), emissive=(1.0, 0.7, 0.3), emission=6)
+
+# dusk sky with city glow on the horizon
+world(top=(0.01, 0.03, 0.12), horizon=(0.35, 0.18, 0.3), bottom=(0.01, 0.01, 0.02), strength=1.0, glow=(1.0, 0.4, 0.25), glow_height=0.08)
+light("sun", dir=(0.4, 0.6, -0.25), power=0.7, color=(1.0, 0.6, 0.4))
+camera((-300, -350, 150), (0, 0, 68), fov=44)
+render(size=(1280, 720), spp=48, bounces=4, exposure=0.0, tonemap="agx", bloom=0.25)

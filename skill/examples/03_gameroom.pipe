@@ -1,0 +1,61 @@
+# Experiment 3: miniature isometric gaming room (cutaway: back wall at +y, left wall at -x).
+# Metres, Z up. Room is 4 x 4 m, walls 2.6 m. Orthographic camera from the +x/-y/+z octant.
+smooth(30)
+
+# ---- shell
+floor = box(4.0, 4.0, 0.12, z0=-0.12) | mat("wood", color=(0.55, 0.38, 0.24), roughness=0.45, plank=0.14)
+wall_b = box(4.2, 0.12, 2.6, at=(-0.1, 2.06, 0), z0=0) | mat(color=(0.30, 0.32, 0.52), roughness=0.9)
+wall_l = box(0.12, 4.0, 2.6, at=(-2.06, 0, 0), z0=0) | mat(color=(0.26, 0.28, 0.46), roughness=0.9)
+skirt_b = box(4.0, 0.03, 0.10, at=(0, 1.985, 0), z0=0) | mat(color=(0.9, 0.9, 0.92), roughness=0.6)
+skirt_l = box(0.03, 4.0, 0.10, at=(-1.985, 0, 0), z0=0) | mat(color=(0.9, 0.9, 0.92), roughness=0.6)
+rug = cyl(1.0, 0.015, segs=64, at=(-0.1, -0.2, 0), z0=0) | mat("fabric", color=(0.55, 0.12, 0.35), roughness=1)
+rug_in = cyl(0.7, 0.02, segs=64, at=(-0.1, -0.2, 0), z0=0) | mat("fabric", color=(0.9, 0.55, 0.15), roughness=1)
+
+# ---- desk setup (back wall, right of centre)
+desk = box(1.7, 0.75, 0.05, at=(0.7, 1.58, 0), z0=0.74) | bevel(vertical, 0.02, segs=2) | mat("walnut")
+legs = [box(0.05, 0.6, 0.74, at=(x, 1.58, 0), z0=0) for x in (-0.1, 1.5)] | mat("steel", color=(0.15, 0.15, 0.17))
+monitor = box(0.78, 0.035, 0.46, at=(0.7, 1.78, 1.18)) | bevel(vertical, 0.01, segs=2) | mat(color=(0.04, 0.04, 0.05), roughness=0.3)
+screen = box(0.74, 0.004, 0.42, at=(0.7, 1.7595, 1.18)) | mat(shader=gradient, color=(0.15, 0.4, 1.0), color2=(1.0, 0.2, 0.7), emissive=(0.5, 0.45, 0.9), emission=2.2)
+stand = box(0.1, 0.12, 0.2, at=(0.7, 1.80, 0.86)) | mat(color=(0.05, 0.05, 0.06))
+keyboard = box(0.44, 0.15, 0.02, at=(0.7, 1.35, 0.775)) | mat(color=(0.08, 0.08, 0.1))
+keys_glow = box(0.42, 0.13, 0.004, at=(0.7, 1.35, 0.787)) | mat(shader=stripes, color=(0.05, 0.05, 0.06), color2=(0.2, 1.0, 0.7), emissive=(0.1, 0.9, 0.6), emission=1.2, scale=60)
+mouse = box(0.06, 0.1, 0.03, at=(1.1, 1.35, 0.78)) | bevel(vertical, 0.02, segs=3) | mat(color=(0.1, 0.1, 0.12))
+pc = box(0.22, 0.46, 0.5, at=(1.38, 1.6, 0.99)) | mat(color=(0.07, 0.07, 0.09), roughness=0.3)
+pc_glow = box(0.01, 0.40, 0.44, at=(1.265, 1.6, 0.99)) | mat(color=(0.1, 0.1, 0.1), emissive=(0.7, 0.2, 1.0), emission=1.8)
+chair_seat = cyl(0.24, 0.07, segs=32, at=(0.7, 0.85, 0.46)) | mat(color=(0.8, 0.1, 0.15), roughness=0.6)
+chair_back = box(0.42, 0.07, 0.62, at=(0.7, 0.64, 0.82)) | rot(-12, 0, 0, origin=(0.7, 0.64, 0.5)) | bevel(vertical, 0.03, segs=3) | mat(color=(0.8, 0.1, 0.15), roughness=0.6)
+chair_post = cyl(0.03, 0.42, segs=16, at=(0.7, 0.85, 0), z0=0) | mat("chrome")
+chair_base = [box(0.5, 0.04, 0.03, at=(0.7, 0.85, 0.03), rot=(0, 0, a)) for a in (0, 60, 120)] | mat("chrome")
+
+# ---- shelf with books (back wall, left of desk)
+shelf = box(1.0, 0.3, 1.6, at=(-1.0, 1.84, 0), z0=0) | cut(box(0.9, 0.3, 0.3, at=[(-1.0, 1.9, z) for z in (0.30, 0.78, 1.26)])) | mat("walnut", color=(0.35, 0.22, 0.12))
+_cols = [(0.9, 0.2, 0.2), (0.2, 0.5, 0.9), (0.95, 0.8, 0.2), (0.3, 0.8, 0.4), (0.7, 0.3, 0.85), (0.95, 0.5, 0.15)]
+books = [box(0.04, 0.2, 0.2 + 0.07 * rand(k, seed=2), at=(-1.4 + 0.065 * k, 1.84, 0), z0=0.15) for k in range(12)] | mat(color=(0.8, 0.3, 0.3), roughness=0.7)
+figure = sphere(0.07, segs=24, at=(-0.75, 1.88, 1.46)) | mat("plastic", color=(0.2, 0.9, 0.5), roughness=0.2)
+
+# ---- TV area (left wall)
+tv_stand = box(0.45, 1.6, 0.42, at=(-1.75, -0.2, 0), z0=0) | mat("walnut", color=(0.4, 0.26, 0.15))
+tv = box(0.06, 1.35, 0.78, at=(-1.9, -0.2, 1.16)) | mat(color=(0.03, 0.03, 0.04), roughness=0.3)
+tv_screen = box(0.004, 1.3, 0.72, at=(-1.8675, -0.2, 1.16)) | mat(shader=stripes, color=(0.1, 0.5, 0.9), color2=(1.0, 0.9, 0.2), scale=8, emissive=(0.6, 0.6, 0.9), emission=1.8)
+console = box(0.28, 0.32, 0.06, at=(-1.7, 0.35, 0), z0=0.42) | mat(color=(0.92, 0.92, 0.95), roughness=0.3)
+console_led = box(0.01, 0.12, 0.012, at=(-1.558, 0.35, 0.47)) | mat(color=(0, 0, 0), emissive=(0.1, 1.0, 0.4), emission=6)
+
+# ---- lounge: bean bag, sofa, plant
+bean = sphere(0.45, segs=48, rings=24, at=(0.15, -0.2, 0.34)) | scale(1.0, 1.0, 0.72) | mat("fabric", color=(0.95, 0.5, 0.1), roughness=1)
+sofa = box(1.5, 0.75, 0.38, at=(1.05, -1.5, 0), z0=0) | bevel(vertical, 0.08, segs=4) | add(box(1.5, 0.2, 0.45, at=(1.05, -1.8, 0), z0=0) | bevel(vertical, 0.06, segs=3)) | mat("fabric", color=(0.2, 0.55, 0.55), roughness=1)
+pot = cyl(0.17, 0.3, segs=32, at=(-1.65, 1.65, 0), z0=0) | mat("ceramic", color=(0.9, 0.9, 0.9))
+plant = [sphere(0.19, segs=16, rings=8, at=(-1.65 + dx, 1.65 + dy, 0.62 + dz)) for (dx, dy, dz) in [(0, 0, 0.1), (0.14, 0.08, -0.04), (-0.12, 0.1, 0), (0.05, -0.14, 0.02)]] | mat(color=(0.18, 0.55, 0.15), roughness=0.9)
+
+# ---- wall decor: neon text + posters
+neon = text3d("GAME", size=0.34, depth=0.03) | rot(90, 0, 0) | move(-1.1, 1.96, 1.95) | mat(color=(1, 0.2, 0.7), emissive=(1, 0.15, 0.6), emission=10)
+poster1 = box(0.6, 0.015, 0.85, at=(0.3, 1.99, 1.95)) | mat(shader=checker, color=(0.1, 0.1, 0.12), color2=(0.95, 0.75, 0.1), scale=6)
+poster2 = box(0.6, 0.015, 0.85, at=(1.15, 1.99, 1.95)) | mat(shader=gradient, color=(0.1, 0.8, 0.9), color2=(0.6, 0.2, 0.9))
+led_strip = box(4.0, 0.02, 0.02, at=(0, 1.96, 2.55)) | mat(color=(0, 0, 0), emissive=(0.3, 0.5, 1.0), emission=8)
+led_strip_l = box(0.02, 3.9, 0.02, at=(-1.96, 0, 2.55)) | mat(color=(0, 0, 0), emissive=(0.3, 0.5, 1.0), emission=8)
+
+# ---- lighting: dim ambient + warm lamp + monitor/neon glow handled by emissives
+world(color=(0.03, 0.03, 0.05))
+light("area", at=(2.2, -2.5, 3.8), look=(0, 0, 0.5), size=2.5, power=140, color=(1.0, 0.92, 0.82))
+light("point", at=(0.9, 0.6, 1.5), power=8, color=(1.0, 0.75, 0.5))
+camera((9, -9, 7.4), (-0.1, 0.1, 0.9), fov=24, ortho=true)
+render(size=(1200, 900), spp=48, bounces=5, ground=false)
