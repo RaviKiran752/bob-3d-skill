@@ -15,7 +15,11 @@ pitfalls verified the hard way, and render settings measured on a CPU-only lapto
 
 *Perfume bottle, low-poly city, isometric room, gearbox, animated sculpture: all made with the scripts in `skill/examples/`.*
 
-<!-- Demo GIF goes here: Claude Code going from prompt -> check -> preview -> final render. -->
+## Overview video
+
+[![Watch the 1:10 bob-3d-skill walkthrough](demo-poster.jpg)](demo.mp4)
+
+*1:10 narrated walkthrough covering the `bobkit.py` workflow, verified Bob 0.1.10 traps (`z0 + at` double height, `--scene` + `--render` glass washout, `gear()` args), CPU benchmarks, all five example scenes, and install. ([Open `demo.mp4` directly](demo.mp4))*
 
 ## Quick start
 
